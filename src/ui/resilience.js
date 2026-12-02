@@ -26,8 +26,20 @@ function paintBanner() {
 export function attachStatus(statusHost) { host = statusHost; banner = null; paintBanner(); }
 
 let started = false;
+let deferred = null; // événement beforeinstallprompt (Chrome, Edge, Android)
+export const isInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+export const canInstall = () => !!deferred && !isInstalled();
+export const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+export async function promptInstall() {
+  const d = deferred; if (!d) return false;
+  deferred = null; d.prompt();
+  const { outcome } = await d.userChoice; window.dispatchEvent(new Event('jw:install'));
+  return outcome === 'accepted';
+}
 export function initResilience() {
   if (started) return; started = true;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; window.dispatchEvent(new Event('jw:install')); });
+  window.addEventListener('appinstalled', () => { deferred = null; window.dispatchEvent(new Event('jw:install')); });
   window.addEventListener('online', () => { paintBanner(); showToast(t('ui.offline.back'), { kind: 'info' }); });
   window.addEventListener('offline', paintBanner);
   // erreurs non prévues : un message court, une seule fois par minute, détails gardés pour « À propos »

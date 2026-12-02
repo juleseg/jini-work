@@ -363,6 +363,10 @@
       "prefs": "Préférences d’interface",
       "install": "Installer",
       "install_hint": "Utilisez le menu du navigateur (« Installer l’application » ou « Ajouter à l’écran d’accueil »).",
+      "install_button": "Installer l’application",
+      "installed": "Installée sur cet appareil.",
+      "install_ios": "Sur iPhone ou iPad : touchez Partager, puis « Sur l’écran d’accueil ».",
+      "install_done": "Application installée.",
       "errors": "Erreurs récentes ({count})"
     },
     "accent": {

@@ -1,4 +1,5 @@
 {
+  "id": "./",
   "name": "Jini Work — Job Search Assistant",
   "short_name": "Jini Work",
   "description": "Private job search assistant (offers, applications, contacts, Master 2027).",
@@ -40,16 +41,23 @@
   ],
   "shortcuts": [
     {
-      "name": "Today",
-      "url": "./#/"
-    },
-    {
-      "name": "Offers",
+      "name": "Offers · Offres",
+      "short_name": "Offers",
       "url": "./#/offers"
     },
     {
-      "name": "Add an offer",
-      "url": "./#/offers/add"
+      "name": "Today · Aujourd’hui",
+      "short_name": "Today",
+      "url": "./#/"
+    },
+    {
+      "name": "Applications · Candidatures",
+      "short_name": "Applications",
+      "url": "./#/applications"
     }
+  ],
+  "categories": [
+    "productivity",
+    "business"
   ]
 }

@@ -19,7 +19,7 @@ import { prefs, get as getPref, set as setPref, ACCENTS, DENSITIES, TEXT_SCALES,
 import { shortcutEditor, openShortcutHelp } from '../ui/overlays.js';
 import { clearAllDrafts } from '../ui/drafts.js';
 import { clearActivity, resetHistory } from '../ui/history.js';
-import { purgeOfflineCopy, checkForUpdate, recentErrors } from '../ui/resilience.js';
+import { purgeOfflineCopy, checkForUpdate, recentErrors, canInstall, promptInstall, isInstalled, isIos } from '../ui/resilience.js';
 import { DATASETS, exportDataset, exportIcs, parseCsv, importProblems, importPayload, IMPORT_COLS, downloadBackup, validateBackup, restoreBackup, undoRestore, previousPrefs } from '../ui/exports.js';
 import { ingestOffer } from '../offers/api.js';
 import { deadlineTitle } from '../master/actions.js';
@@ -315,12 +315,19 @@ function about() {
     try { await pushPrefs(); sync.textContent = t('ui.sync.synced'); showToast(t('ui.sync.done'), { kind: 'info' }); } catch { sync.textContent = t('ui.sync.error'); showToast(t('ui.sync.failed'), { kind: 'error' }); }
   } });
   const upd = button({ label: t('ui.update.check'), variant: 'secondary', size: 'sm', onClick: async () => { const ok = await checkForUpdate(); showToast(t(ok ? 'ui.update.checked' : 'ui.update.unavailable'), { kind: 'info' }); } });
+  // installation : bouton seulement si le navigateur la propose et si l'appli n'est pas déjà installée ; sinon explication
+  const inst = h('dd', { 'data-testid': 'install' });
+  const paintInstall = () => inst.replaceChildren(...(isInstalled() ? [t('ui.about.installed')] : canInstall()
+    ? [button({ label: t('ui.about.install_button'), variant: 'primary', size: 'sm', extra: { 'data-action': 'install-app' }, onClick: async () => { if (await promptInstall()) showToast(t('ui.about.install_done'), { kind: 'success' }); } })]
+    : [t(isIos() ? 'ui.about.install_ios' : 'ui.about.install_hint')]));
+  const onInstall = () => { if (inst.isConnected) paintInstall(); else window.removeEventListener('jw:install', onInstall); };
+  paintInstall(); window.addEventListener('jw:install', onInstall);
   const errs = recentErrors();
   return [card({ title: t('ui.about.title'), children: [
     h('dl', { class: 'kv' },
       h('dt', {}, t('ui.about.version')), h('dd', { 'data-testid': 'app-version' }, [APP_VERSION, ' (', BUILD_DATE, ')']),
       h('dt', {}, t('ui.about.prefs')), sync,
-      h('dt', {}, t('ui.about.install')), h('dd', {}, t('ui.about.install_hint'))),
+      h('dt', {}, t('ui.about.install')), inst),
     h('div', { class: 'row' }, syncNow, upd),
     errs.length ? h('details', {}, h('summary', {}, t('ui.about.errors', { count: errs.length })), h('ul', {}, errs.map((e) => h('li', {}, [e.at, ' — ', e.msg])))) : null] })];
 }

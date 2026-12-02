@@ -363,6 +363,10 @@
       "prefs": "Interface preferences",
       "install": "Install",
       "install_hint": "Use your browser menu (“Install app” or “Add to Home screen”).",
+      "install_button": "Install the app",
+      "installed": "Installed on this device.",
+      "install_ios": "On iPhone or iPad: tap Share, then “Add to Home Screen”.",
+      "install_done": "App installed.",
       "errors": "Recent errors ({count})"
     },
     "accent": {
