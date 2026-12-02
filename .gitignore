@@ -1,0 +1,23 @@
+# Dépôt PUBLIC du site : rien de secret, aucune clé, aucun test ne doit y entrer.
+# Fichiers d'environnement
+.env
+.env.*
+# Clés et certificats
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials*.json
+# Tests, données de test et captures : restent dans le dépôt privé
+tests/
+test/
+__tests__/
+fixtures/
+shots/
+# Divers
+node_modules/
+.DS_Store
+__pycache__/
+*.log
