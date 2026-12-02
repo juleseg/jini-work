@@ -1,0 +1,136 @@
+/* Coque : mobile d'abord (barre du bas), menu latéral à partir de 960 px. */
+.app {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--topbar-h);
+  padding: 0 var(--space-4);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+.brand {
+  font-weight: 700;
+  font-size: var(--text-md);
+  color: var(--color-accent-text);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+.topbar__actions { display: flex; align-items: center; gap: var(--space-2); }
+
+.sidebar { display: none; }
+
+.main {
+  min-width: 0;
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) calc(var(--bottombar-h) + var(--space-5) + env(safe-area-inset-bottom));
+}
+
+.page { display: flex; flex-direction: column; gap: var(--space-5); }
+.page__body { display: flex; flex-direction: column; gap: var(--space-4); }
+
+/* barre du bas (téléphone, tablette portrait) */
+.bottombar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(max-content, 1fr));
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.bottombar__list { display: contents; list-style: none; margin: 0; padding: 0; }
+.bottombar__item { display: contents; }
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font-weight: 550;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  border-radius: var(--radius-1);
+}
+.nav-link:hover { color: var(--color-text); background: var(--color-surface-2); }
+.nav-link[aria-current="page"],
+.nav-link.is-active { color: var(--color-accent-text); background: var(--color-accent-soft); }
+
+.bottombar .nav-link {
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-height: var(--bottombar-h);
+  padding: var(--space-2) 2px;
+  font-size: var(--text-xs);
+  text-align: center;
+  border-radius: 0;
+  overflow-wrap: normal;
+  word-break: normal;
+  line-height: 1.2;
+  position: relative;
+}
+.bottombar .nav-link[aria-current="page"]::before,
+.bottombar .nav-link.is-active::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 25%; right: 25%;
+  height: 3px;
+  background: var(--color-accent);
+  border-radius: 0 0 3px 3px;
+}
+.bottombar .nav-link:focus-visible { outline-offset: -3px; }
+
+.sidebar__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+
+@media (min-width: 960px) {
+  .app { grid-template-columns: var(--sidebar-w) minmax(0, 1fr); }
+  .topbar { grid-column: 1 / -1; padding: 0 var(--space-5); }
+  .sidebar {
+    display: block;
+    position: sticky;
+    top: var(--topbar-h);
+    align-self: start;
+    height: calc(100vh - var(--topbar-h));
+    height: calc(100dvh - var(--topbar-h));
+    overflow-y: auto;
+    padding: var(--space-4) var(--space-3);
+    background: var(--color-surface);
+    border-right: 1px solid var(--color-border);
+  }
+  .bottombar { display: none; }
+  .main { padding: var(--space-6) var(--space-6) var(--space-7); margin: 0; max-width: var(--content-max); }
+  h1 { font-size: var(--text-2xl); }
+  .nav-link { padding-inline: var(--space-4); }
+}
+
+/* écran de connexion */
+.auth-wrap {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.auth-main { display: grid; place-items: start center; padding: var(--space-6) var(--space-4); }
+.auth-card { width: 100%; max-width: 26rem; }
+.auth-form { display: flex; flex-direction: column; gap: var(--space-4); }

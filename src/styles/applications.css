@@ -1,0 +1,70 @@
+/* Étape 06 : suivi des candidatures (kanban ≥ 1100 px, liste groupée en dessous), fiche, « À faire aujourd'hui », objectifs. */
+.main--wide { max-width: none; }
+.badge--medium { background: var(--color-warning-bg); color: var(--color-warning-fg); }
+.badge--high { background: var(--color-danger-bg); color: var(--color-danger-fg); }
+.stack { display: flex; flex-direction: column; gap: var(--space-4); }
+
+/* suivi : liste groupée par colonne (téléphone, tablette) */
+.pipeline { min-width: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.kanban { display: flex; flex-direction: column; gap: var(--space-4); position: relative; } /* contient les libellés .sr-only des colonnes défilées */
+.kanban__col { background: var(--color-surface-2); border: 1px solid var(--color-border); border-radius: var(--radius-2); padding: var(--space-3); min-width: 0; }
+.kanban__col--follow_up_due { border-color: var(--color-warning-fg); }
+.kanban__title { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: var(--text-md); margin-bottom: var(--space-3); }
+.kanban__count { font-variant-numeric: tabular-nums; font-size: var(--text-sm); color: var(--color-text-muted); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-pill); padding: 0 var(--space-2); }
+.kanban__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.kanban__empty { font-size: var(--text-sm); }
+
+/* kanban (ordinateur) : colonnes côte à côte, défilement horizontal dans le tableau seulement */
+@media (min-width: 1100px) {
+  .kanban { flex-direction: row; align-items: flex-start; overflow-x: auto; padding-bottom: var(--space-2); }
+  .kanban__col { flex: 1 0 13.5rem; max-width: 20rem; }
+}
+
+.acard { display: flex; flex-direction: column; gap: var(--space-1); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-1); padding: var(--space-3); box-shadow: var(--shadow-1); overflow-wrap: anywhere; }
+.acard--due { border-left: 4px solid var(--color-warning-fg); }
+.acard__head { display: flex; gap: var(--space-2); align-items: flex-start; }
+.acard__title { font-weight: 650; }
+.acard__company { color: var(--color-text-muted); font-size: var(--text-sm); }
+.acard__badges { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.acard__meta { font-size: var(--text-sm); }
+.acard__due { color: var(--color-warning-fg); background: var(--color-warning-bg); border-radius: var(--radius-1); padding: 0 var(--space-2); font-weight: 600; }
+.acard__actions { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-2); }
+.acard__move { min-height: 2.25rem; font-size: var(--text-sm); width: 100%; }
+
+/* fiche */
+.adetail__head .card__body { gap: var(--space-3); }
+.adetail__inline { align-items: flex-end; }
+.adetail__inline .field { flex: 1 1 12rem; }
+.ivs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.ivs__item { display: flex; flex-direction: column; gap: var(--space-1); padding-bottom: var(--space-3); border-bottom: 1px solid var(--color-border); }
+.letter { background: var(--color-surface-2); border-radius: var(--radius-1); padding: var(--space-3); max-height: 24rem; overflow-y: auto; font-size: var(--text-md); }
+.timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.timeline__item { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--space-3); padding-bottom: var(--space-2); border-bottom: 1px solid var(--color-border); overflow-wrap: anywhere; }
+@media (min-width: 600px) { .timeline__item { grid-template-columns: 11rem minmax(0, 1fr); } .timeline__item > :nth-child(n+3) { grid-column: 2; } }
+.timeline__date { color: var(--color-text-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.notice ul { margin: var(--space-1) 0; padding-left: var(--space-5); }
+
+/* aujourd'hui */
+.todo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.todo__item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2) var(--space-3); padding-bottom: var(--space-3); border-bottom: 1px solid var(--color-border); }
+.todo__item--late .todo__line { color: var(--color-danger-fg); }
+:root[data-theme="dark"] .todo__item--late .todo__line { color: var(--color-danger-solid); }
+.todo__main { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; flex: 1 1 14rem; overflow-wrap: anywhere; }
+.todo__line { font-size: var(--text-sm); font-weight: 600; }
+.todo__actions { display: flex; gap: var(--space-2); }
+
+/* objectifs */
+.gauge { display: flex; flex-direction: column; gap: var(--space-2); }
+.gauge__head { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.gauge__head strong { font-variant-numeric: tabular-nums; }
+.gauge__bar { height: 1rem; }
+.goals__msg { font-weight: 600; }
+.gtable-wrap { overflow-x: auto; max-width: 100%; position: relative; }
+.gtable { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.gtable .badge { white-space: normal; }
+.gtable th, .gtable td { text-align: left; padding: var(--space-2) var(--space-1); border-bottom: 1px solid var(--color-border); }
+.gtable thead th { color: var(--color-text-muted); }
+.gtable td { font-variant-numeric: tabular-nums; }
+
+/* liens « Retour » en tête de page : largeur du texte, pas toute la ligne */
+.page__body > .btn { align-self: flex-start; }

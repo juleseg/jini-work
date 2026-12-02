@@ -1,0 +1,33 @@
+/* Étape 07 : contacts — tableau sur ordinateur (≥ 1100 px), cartes en dessous ; fiche (liens, historique). */
+.contacts__filters { padding: var(--space-4); }
+.contacts__results { min-width: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+
+.ctable-wrap { overflow-x: auto; max-width: 100%; }
+.ctable { width: 100%; border-collapse: collapse; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-2); }
+.ctable th { text-align: left; font-size: var(--text-sm); color: var(--color-text-muted); padding: var(--space-3); border-bottom: 1px solid var(--color-border); background: var(--color-surface-2); }
+.ctable td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); vertical-align: top; font-size: var(--text-sm); overflow-wrap: break-word; hyphens: auto; }
+.ctable__main { min-width: 10rem; }
+.ctable__main .badge { margin-left: var(--space-2); }
+.ctable__name { font-weight: 650; font-size: var(--text-md); }
+.ctable__num { font-variant-numeric: tabular-nums; }
+.ctable__due { color: var(--color-warning-fg); font-weight: 600; }
+.ctable__row--due > td:first-child { box-shadow: inset 4px 0 0 var(--color-warning-fg); }
+.ctable__actions .btn { white-space: nowrap; }
+.ctable td.ctable__cell[data-testid="next"] { min-width: 10rem; }
+
+@media (max-width: 1099px) {
+  .ctable, .ctable tbody { display: block; background: none; border: 0; }
+  .ctable thead { display: none; }
+  .ctable__row { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4); margin-bottom: var(--space-3); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-2); box-shadow: var(--shadow-1); }
+  .ctable__row--due { border-left: 4px solid var(--color-warning-fg); }
+  .ctable__row--due > td:first-child { box-shadow: none; }
+  .ctable td { display: block; padding: 0; border: 0; }
+  .ctable td[data-label]:not(.ctable__main)::before { content: attr(data-label) " · "; color: var(--color-text-muted); font-weight: 400; }
+  .ctable__actions:empty { display: none; }
+  .ctable__actions .btn { margin-top: var(--space-2); }
+}
+
+.clinks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.clinks__item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2); padding-bottom: var(--space-3); border-bottom: 1px solid var(--color-border); }
+.clinks__main { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; flex: 1 1 12rem; overflow-wrap: anywhere; }
+.timeline__item--cancelled > span:nth-child(2) { color: var(--color-text-muted); text-decoration: line-through; }

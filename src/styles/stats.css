@@ -1,0 +1,23 @@
+/* Étape 09 : tableau de bord — chiffres clés, barres avec valeur en texte, tableaux de données équivalents. */
+.stats { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+.stat { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-2); background: var(--color-surface); overflow-wrap: anywhere; }
+.stat__label { font-size: var(--text-sm); color: var(--color-text-muted); }
+.stat__value { font-size: var(--text-xl, 1.5rem); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.stat__value .stat__early, td .stat__early { font-size: var(--text-sm); font-weight: 600; }
+.stat__early { font-style: italic; }
+.stat__sub { font-size: var(--text-sm); }
+.stat__bars .bars__item { grid-template-columns: minmax(7rem, 14rem) minmax(0, 1fr) 4rem; }
+@media (max-width: 479px) { .stat__bars .bars__item { grid-template-columns: minmax(0, 1fr) 4rem; } }
+.stat__details { margin-top: var(--space-3); }
+.stat__details > summary { cursor: pointer; font-size: var(--text-sm); font-weight: 600; padding: var(--space-2) 0; }
+.stat__cellbar { display: grid; grid-template-columns: minmax(2.5rem, 6rem) max-content; align-items: center; gap: var(--space-2); }
+.dash__breakdown .gtable th[scope="row"], .dash__score .gtable th[scope="row"], .stat__details .gtable th[scope="row"] { font-weight: 600; }
+/* Petit écran : une ligne de tableau = un bloc, chaque valeur précédée de son en-tête (aucun défilement horizontal). */
+@media (max-width: 699px) {
+  .gtable--stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .gtable--stack, .gtable--stack tbody, .gtable--stack tr { display: block; width: 100%; }
+  .gtable--stack tr { padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border); }
+  .gtable--stack th[scope="row"], .gtable--stack td { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); border-bottom: 0; padding: var(--space-1) 0; text-align: right; }
+  .gtable--stack th[scope="row"] { justify-content: flex-start; text-align: left; }
+  .gtable--stack td::before { content: attr(data-label); color: var(--color-text-muted); text-align: left; font-weight: 400; }
+}

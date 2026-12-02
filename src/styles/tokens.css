@@ -1,0 +1,277 @@
+/* Jetons de design : couleurs, espacements, typographie.
+   Contrastes vérifiés par tools/check-contrast.mjs (AA : 4,5:1 texte, 3:1 composants). */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --color-bg: #f4f6f8;
+  --color-surface: #ffffff;
+  --color-surface-2: #eef1f5;
+  --color-border: #d3d8df;
+  --color-border-strong: #737d8c;
+  --color-text: #1a2230;
+  --color-text-muted: #4a5565;
+
+  /* accent bleu nuit */
+  --color-accent: #1d3557;
+  --color-accent-hover: #142840;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #e3eaf4;
+  --color-accent-text: #1d3557;
+  --color-focus: #1d3557;
+
+  --color-success-bg: #dcfce7;
+  --color-success-fg: #14532d;
+  --color-warning-bg: #fef3c7;
+  --color-warning-fg: #713f12;
+  --color-danger-bg: #fee2e2;
+  --color-danger-fg: #7f1d1d;
+  --color-danger-solid: #9b1c1c;
+  --color-info-bg: #e3eaf4;
+  --color-info-fg: #1d3557;
+
+  --badge-a-bg: #1d3557;
+  --badge-a-fg: #ffffff;
+  --badge-b-bg: #d6e2f3;
+  --badge-b-fg: #1d3557;
+  --badge-c-bg: #e4e7ec;
+  --badge-c-fg: #3b4452;
+  --badge-d-bg: #ffffff;
+  --badge-d-fg: #4a5565;
+  --risk-blocking-bg: #1a2230;
+  --risk-blocking-fg: #ffffff;
+
+  --shadow-1: 0 1px 2px rgb(15 23 42 / 0.06);
+  --shadow-2: 0 8px 24px rgb(15 23 42 / 0.18);
+  --overlay: rgb(15 23 42 / 0.5);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg: #0f1623;
+  --color-surface: #172033;
+  --color-surface-2: #1f2a40;
+  --color-border: #2c3748;
+  --color-border-strong: #7d899b;
+  --color-text: #e8edf4;
+  --color-text-muted: #aab4c3;
+
+  --color-accent: #9dbdf0;
+  --color-accent-hover: #b8d0f6;
+  --color-on-accent: #0f1623;
+  --color-accent-soft: #223452;
+  --color-accent-text: #b3cdf5;
+  --color-focus: #b3cdf5;
+
+  --color-success-bg: #14361f;
+  --color-success-fg: #b7f0c8;
+  --color-warning-bg: #3d2f0b;
+  --color-warning-fg: #fbe4a0;
+  --color-danger-bg: #4a1818;
+  --color-danger-fg: #fecaca;
+  --color-danger-solid: #f19c9c;
+  --color-info-bg: #223452;
+  --color-info-fg: #b3cdf5;
+
+  --badge-a-bg: #9dbdf0;
+  --badge-a-fg: #0f1623;
+  --badge-b-bg: #2a3f61;
+  --badge-b-fg: #cfe0fa;
+  --badge-c-bg: #2b3546;
+  --badge-c-fg: #d3dae6;
+  --badge-d-bg: #172033;
+  --badge-d-fg: #aab4c3;
+  --risk-blocking-bg: #e8edf4;
+  --risk-blocking-fg: #0f1623;
+
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 8px 24px rgb(0 0 0 / 0.6);
+  --overlay: rgb(0 0 0 / 0.65);
+}
+
+:root {
+  /* espacements (base 4 px) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* typographie */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.875rem;
+  --text-stat: 2.5rem;
+  --leading: 1.5;
+
+  --radius-1: 6px;
+  --radius-2: 10px;
+  --radius-pill: 999px;
+
+  --tap: 2.75rem; /* 44 px : cible tactile minimale */
+  --topbar-h: 3.5rem;
+  --bottombar-h: 4rem;
+  --sidebar-w: 15.5rem;
+  --content-max: 60rem;
+}
+
+/* ---------- Étape 13 : accents sobres (5 en plus du bleu nuit), contrôlés par tools/check-contrast.mjs ---------- */
+:root:not([data-theme="dark"])[data-accent="teal"] {
+  --color-accent: #0f5257;
+  --color-accent-hover: #0a3d41;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #dcefee;
+  --color-accent-text: #0f5257;
+  --color-focus: #0f5257;
+  --color-info-bg: #dcefee;
+  --color-info-fg: #0f5257;
+  --badge-a-bg: #0f5257;
+  --badge-a-fg: #ffffff;
+  --badge-b-bg: #d3ebe9;
+  --badge-b-fg: #0f5257;
+}
+:root[data-theme="dark"][data-accent="teal"] {
+  --color-accent: #8fd3cf;
+  --color-accent-hover: #aee0dd;
+  --color-on-accent: #0f1623;
+  --color-accent-soft: #173a3c;
+  --color-accent-text: #9edbd7;
+  --color-focus: #9edbd7;
+  --color-info-bg: #173a3c;
+  --color-info-fg: #9edbd7;
+  --badge-a-bg: #8fd3cf;
+  --badge-a-fg: #0f1623;
+  --badge-b-bg: #1d4446;
+  --badge-b-fg: #c9eeec;
+}
+:root:not([data-theme="dark"])[data-accent="plum"] {
+  --color-accent: #5b2a5e;
+  --color-accent-hover: #45204a;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #f1e6f1;
+  --color-accent-text: #5b2a5e;
+  --color-focus: #5b2a5e;
+  --color-info-bg: #f1e6f1;
+  --color-info-fg: #5b2a5e;
+  --badge-a-bg: #5b2a5e;
+  --badge-a-fg: #ffffff;
+  --badge-b-bg: #ead9ea;
+  --badge-b-fg: #5b2a5e;
+}
+:root[data-theme="dark"][data-accent="plum"] {
+  --color-accent: #d9a9dc;
+  --color-accent-hover: #e5c2e7;
+  --color-on-accent: #0f1623;
+  --color-accent-soft: #3a2340;
+  --color-accent-text: #e0b8e2;
+  --color-focus: #e0b8e2;
+  --color-info-bg: #3a2340;
+  --color-info-fg: #e0b8e2;
+  --badge-a-bg: #d9a9dc;
+  --badge-a-fg: #0f1623;
+  --badge-b-bg: #45294b;
+  --badge-b-fg: #f0d9f1;
+}
+:root:not([data-theme="dark"])[data-accent="forest"] {
+  --color-accent: #2d5a3a;
+  --color-accent-hover: #22452c;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #e2efe5;
+  --color-accent-text: #2d5a3a;
+  --color-focus: #2d5a3a;
+  --color-info-bg: #e2efe5;
+  --color-info-fg: #2d5a3a;
+  --badge-a-bg: #2d5a3a;
+  --badge-a-fg: #ffffff;
+  --badge-b-bg: #d6e9db;
+  --badge-b-fg: #2d5a3a;
+}
+:root[data-theme="dark"][data-accent="forest"] {
+  --color-accent: #9fd1ab;
+  --color-accent-hover: #bbdfc4;
+  --color-on-accent: #0f1623;
+  --color-accent-soft: #1c3a25;
+  --color-accent-text: #a9d8b5;
+  --color-focus: #a9d8b5;
+  --color-info-bg: #1c3a25;
+  --color-info-fg: #a9d8b5;
+  --badge-a-bg: #9fd1ab;
+  --badge-a-fg: #0f1623;
+  --badge-b-bg: #22452c;
+  --badge-b-fg: #cdebd4;
+}
+:root:not([data-theme="dark"])[data-accent="graphite"] {
+  --color-accent: #374151;
+  --color-accent-hover: #1f2937;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #e8eaee;
+  --color-accent-text: #374151;
+  --color-focus: #374151;
+  --color-info-bg: #e8eaee;
+  --color-info-fg: #374151;
+  --badge-a-bg: #374151;
+  --badge-a-fg: #ffffff;
+  --badge-b-bg: #dde1e7;
+  --badge-b-fg: #374151;
+}
+:root[data-theme="dark"][data-accent="graphite"] {
+  --color-accent: #c3cad6;
+  --color-accent-hover: #d8dde5;
+  --color-on-accent: #0f1623;
+  --color-accent-soft: #2a3342;
+  --color-accent-text: #cfd5df;
+  --color-focus: #cfd5df;
+  --color-info-bg: #2a3342;
+  --color-info-fg: #cfd5df;
+  --badge-a-bg: #c3cad6;
+  --badge-a-fg: #0f1623;
+  --badge-b-bg: #333d4e;
+  --badge-b-fg: #e1e5ec;
+}
+:root:not([data-theme="dark"])[data-accent="rust"] {
+  --color-accent: #8a3a1c;
+  --color-accent-hover: #6d2d15;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #f6e7e0;
+  --color-accent-text: #8a3a1c;
+  --color-focus: #8a3a1c;
+  --color-info-bg: #f6e7e0;
+  --color-info-fg: #8a3a1c;
+  --badge-a-bg: #8a3a1c;
+  --badge-a-fg: #ffffff;
+  --badge-b-bg: #f0d9cf;
+  --badge-b-fg: #8a3a1c;
+}
+:root[data-theme="dark"][data-accent="rust"] {
+  --color-accent: #f0ad8f;
+  --color-accent-hover: #f5c5ae;
+  --color-on-accent: #0f1623;
+  --color-accent-soft: #3f2418;
+  --color-accent-text: #f2b89e;
+  --color-focus: #f2b89e;
+  --color-info-bg: #3f2418;
+  --color-info-fg: #f2b89e;
+  --badge-a-bg: #f0ad8f;
+  --badge-a-fg: #0f1623;
+  --badge-b-bg: #4a2a1c;
+  --badge-b-fg: #f8d6c6;
+}
+
+/* ---------- Étape 13 : densité, taille du texte, animations ---------- */
+:root { --text-scale: 1; }
+:root[data-density="compact"] { --space-3: 0.625rem; --space-4: 0.75rem; --space-5: 1.125rem; --space-6: 1.5rem; --leading: 1.4; }
+:root[data-density="very_compact"] { --space-2: 0.375rem; --space-3: 0.5rem; --space-4: 0.625rem; --space-5: 0.875rem; --space-6: 1.125rem; --space-7: 2rem; --leading: 1.35; }
+/* les cibles restent à 44 px au doigt ; à la souris, la densité les réduit (jamais sous 32 px) */
+@media (pointer: fine) {
+  :root[data-density="compact"] { --tap: 2.5rem; }
+  :root[data-density="very_compact"] { --tap: 2rem; }
+}
+:root { --sidebar-w-collapsed: 4.5rem; }
