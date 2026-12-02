@@ -9,12 +9,14 @@ import { loadingState, emptyState, errorState } from '../components/states.js';
 import { selectField, checkGroup } from '../components/form.js';
 import { describeError, reportError } from '../supabase.js';
 import { listOffers, loadAlerts, loadOfferSettings } from '../offers/api.js';
-import { PAGE_SIZE, GRADES, RISKS, CONTRACT_FILTERS, ZONE_GROUPS, STATUSES, SORTS, SECTORS, SOURCES, loadFilters, saveFilters, defaults, activeCount, sanitize } from '../offers/filters.js';
+import { VSTATES, PAGE_SIZE, GRADES, RISKS, CONTRACT_FILTERS, ZONE_GROUPS, STATUSES, SORTS, SECTORS, SOURCES, loadFilters, saveFilters, defaults, activeCount, sanitize } from '../offers/filters.js';
 import { lbl, CONTRACT, SECTOR, SOURCE, TRIAGE, EXCLUSION, ZONE } from '../offers/labels.js';
 import { salaryText, locationText, fmtDate } from '../offers/format.js';
 import { DEFAULT_SEARCHES, normalizeSearches, buildLinkedinUrl } from '../offers/linkedin.js';
 import { displayPanel, bulkBar, listPrefs, groupLabel } from '../offers/listopts.js';
 import { tagsOf, loadTagIndex, allTags } from '../tags/api.js';
+import { verifyBadges, STATE_KEYS } from '../offers/verify.js';
+import { statesFor } from '../offers/verify-api.js';
 
 const SORT_LABELS = { score: 'offers.sort.score', deadline: 'offers.sort.deadline', newest: 'offers.sort.newest' };
 const ZONE_LABELS = { idf: 'zone.idf', big_city: 'zone.big_city', field_france: 'zone.field_france', remote: 'zonegroup.remote' };
@@ -30,10 +32,12 @@ function alertText(a) {
   return t('deadline.days_left', { days: a.days_left });
 }
 
-function offerRow(o, alert, sel) {
+function offerRow(o, alert, sel, v) {
   const sources = Number(o.source_count ?? 0);
   const closed = o.triage === 'excluded' || o.triage === 'ignored';
-  const alertLabel = alertText(alert);
+  // étape 11c (D98) : « à revérifier » / « peut être fermée » de v_offer_alerts (règle de l'étape 04) remplacés par les badges de
+  // vérification quand la base fournit l'état de l'offre ; les alertes de date limite restent
+  const alertLabel = alertText(v && ['reverify', 'may_close'].includes(alert?.alert_kind) ? null : alert);
   const dl = fmtDate(o.deadline_at);
   return h('tr', { class: 'otable__row', 'data-offer-row': '', 'data-id': o.id },
     h('td', { class: 'otable__score', 'data-label': t('score.label') },
@@ -47,6 +51,7 @@ function offerRow(o, alert, sel) {
         closed && o.exclusion_reason ? badge(lbl(EXCLUSION, o.exclusion_reason), 'neutral') : null,
         o.possible_duplicate_of ? badge(t('offers.possible_duplicate'), 'medium') : null,
         o.reposted_from ? badge(t('offers.reposted'), 'neutral') : null,
+        verifyBadges(v), // étape 11c : état de vérification calculé par la base
         ...tagsOf('offer', o.id).map((g) => h('span', { class: 'tag', 'data-tag': g }, `#${g}`))))),
     h('td', { class: 'otable__cell', 'data-col': 'location', 'data-label': t('offers.col.location') }, locationText(o)),
     h('td', { class: 'otable__cell', 'data-col': 'contract', 'data-label': t('offers.col.contract') }, lbl(CONTRACT, o.contract_type)),
@@ -60,9 +65,9 @@ function offerRow(o, alert, sel) {
 }
 
 const COL_IDS = [null, null, 'location', 'contract', 'risk', 'salary', 'source', 'deadline'];
-function offersTable(rows, alerts, sel) {
+function offersTable(rows, alerts, sel, verify = {}) {
   const lp = listPrefs();
-  let body = rows.map((r) => offerRow(r, alerts[r.id], sel));
+  let body = rows.map((r) => offerRow(r, alerts[r.id], sel, verify[r.id]));
   if (lp.group) { // regroupement : intertitres sur la page affichée, ordre de la base conservé dans chaque groupe
     const groups = new Map();
     rows.forEach((r, i) => { const k = groupLabel(lp.group, r); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(body[i]); });
@@ -87,6 +92,9 @@ export function renderOffers(body, ctx) {
   let f = loadFilters();
   const wantTag = currentQuery().get('tag'); // lien direct depuis la palette : #/offers?tag=<nom>
   if (wantTag !== null) { f = sanitize({ ...f, tag: wantTag }); saveFilters(f); history.replaceState(null, '', '#/offers'); }
+  // étape 11c : lien du widget « Annonces à revérifier » (#/offers?verify=<état>) → liste par défaut filtrée sur cet état
+  const wantVerify = currentQuery().get('verify');
+  if (wantVerify !== null) { f = sanitize({ ...defaults(), verify: wantVerify }); history.replaceState(null, '', '#/offers'); } // non mémorisé : vos filtres restent
   let seq = 0;
   let cfg = null;
   const results = h('div', { class: 'offers__results', 'aria-live': 'polite' });
@@ -95,7 +103,7 @@ export function renderOffers(body, ctx) {
   const lkBox = h('div', { class: 'card__body' }, linkedinPanel(DEFAULT_SEARCHES));
   const persist = () => { f.page = 0; saveFilters(f); refresh(); };
   // étape 13 : sélection multiple (mode activé depuis « Affichage »), lignes de la page courante
-  const selected = new Set(); let selecting = false; let lastRows = []; let lastAlerts = {}; let lastCount = 0;
+  const selected = new Set(); let selecting = false; let lastRows = []; let lastAlerts = {}; let lastCount = 0; let lastVerify = {}; let lastVerifyError = false;
   const rowsById = {};
   const sel = {
     box: (o) => {
@@ -117,8 +125,10 @@ export function renderOffers(body, ctx) {
   });
   function paintResults() {
     if (!lastRows.length) return;
-    results.replaceChildren(h('div', {}, h('p', { class: 'offers__count', 'data-testid': 'count' }, t('offers.count', { count: formatNumber(lastCount) })), offersTable(lastRows, lastAlerts, selecting ? sel : null), pagination(lastCount)));
+    results.replaceChildren(h('div', {}, verifyNotice(), h('p', { class: 'offers__count', 'data-testid': 'count' }, t('offers.count', { count: formatNumber(lastCount) })), offersTable(lastRows, lastAlerts, selecting ? sel : null, lastVerify), pagination(lastCount)));
   }
+
+  const verifyNotice = () => (lastVerifyError ? h('p', { class: 'field__hint', 'data-testid': 'verify-unavailable' }, t(lastVerifyError === 'too_many' ? 'ui.verify.too_many' : 'ui.verify.unavailable')) : null);
 
   function buildPanel() {
     const q = h('input', { type: 'search', class: 'field__input', id: 'offers-q', value: f.q, 'aria-label': t('offers.search'), placeholder: t('offers.search'), maxlength: 100, autocomplete: 'off' });
@@ -135,6 +145,12 @@ export function renderOffers(body, ctx) {
     const contracts = checkGroup({ legend: t('filter.contract'), values: f.contracts, options: CONTRACT_FILTERS.map((c) => ({ value: c, label: lbl(CONTRACT, c) })), onChange: (v) => { f.contracts = v; persist(); } });
     const zones = checkGroup({ legend: t('filter.zone'), values: f.zones, options: Object.keys(ZONE_GROUPS).map((z) => ({ value: z, label: t(ZONE_LABELS[z]) })), onChange: (v) => { f.zones = v; persist(); } });
     const statuses = checkGroup({ legend: t('filter.status'), values: f.statuses, options: STATUSES.map((s) => ({ value: s, label: lbl(TRIAGE, s) })), onChange: (v) => { f.statuses = v; persist(); } });
+    // étape 11c : vérification des annonces (états lus dans v_offer_verification)
+    const vstate = selectField({ label: t('ui.verify.filter'), value: f.verify, options: [{ value: '', label: t('filter.any') }, ...VSTATES.map((x) => ({ value: x, label: t(x === 'closed_since' ? 'ui.verify.filter_closed_since' : STATE_KEYS[x]) }))], onChange: (v) => { f.verify = v; persist(); } });
+    vstate.select.dataset.filter = 'verify';
+    const vopts = checkGroup({ legend: t('ui.verify.title'), values: [f.hideStale ? 'stale' : null, f.showClosed ? 'closed' : null].filter(Boolean),
+      options: [{ value: 'stale', label: t('ui.verify.hide_stale') }, { value: 'closed', label: t('ui.verify.show_closed') }], onChange: (v) => { f.hideStale = v.includes('stale'); f.showClosed = v.includes('closed'); persist(); } });
+    vopts.root.dataset.filter = 'verify-opts';
     const closing = checkGroup({ legend: t('filter.deadline_group'), values: f.closingSoon ? ['soon'] : [], options: [{ value: 'soon', label: t('filter.deadline_soon') }], onChange: (v) => { f.closingSoon = v.includes('soon'); persist(); } });
     const n = activeCount(f);
     const reset = button({ label: t('action.reset_filters'), variant: 'secondary', size: 'sm', onClick: () => { f = defaults(); saveFilters(f); panelBox.replaceChildren(buildPanel()); refresh(); } });
@@ -142,8 +158,8 @@ export function renderOffers(body, ctx) {
       h('summary', { class: 'offers__summary' }, t('action.filter'), n ? h('span', { class: 'badge badge--success' }, String(n)) : null),
       h('div', { class: 'card__body' },
         h('div', { class: 'field' }, h('label', { class: 'field__label', for: 'offers-q' }, t('offers.search')), q),
-        h('div', { class: 'offers__grid' }, sort.root, sector.root, source.root, tag.root),
-        h('div', { class: 'offers__grid' }, grades.root, risks.root, contracts.root, zones.root, statuses.root, closing.root),
+        h('div', { class: 'offers__grid' }, sort.root, sector.root, source.root, tag.root, vstate.root),
+        h('div', { class: 'offers__grid' }, grades.root, risks.root, contracts.root, zones.root, statuses.root, closing.root, vopts.root),
         h('div', { class: 'row' }, reset)));
   }
 
@@ -160,15 +176,16 @@ export function renderOffers(body, ctx) {
     const mine = ++seq;
     results.replaceChildren(loadingState());
     try {
-      const [{ rows, count }] = await Promise.all([listOffers(f), loadTagIndex()]);
+      const [{ rows, count, verifyError }] = await Promise.all([listOffers(f), loadTagIndex()]);
       if (mine !== seq || !ctx.isCurrent()) return;
       if (!rows.length && f.page > 0 && count > 0) { f.page = 0; return refresh(); }
-      const alerts = await loadAlerts(rows.map((r) => r.id));
+      let vErr = verifyError;
+      const [alerts, verify] = await Promise.all([loadAlerts(rows.map((r) => r.id)), statesFor(rows.map((r) => r.id)).catch(() => { vErr ||= 'unavailable'; return {}; })]);
       if (mine !== seq || !ctx.isCurrent()) return;
       results.dataset.count = String(count);
-      lastRows = rows; lastAlerts = alerts; lastCount = count; rows.forEach((r) => { rowsById[r.id] = r; });
+      lastRows = rows; lastAlerts = alerts; lastCount = count; lastVerify = verify; lastVerifyError = vErr; rows.forEach((r) => { rowsById[r.id] = r; });
       if (rows.length) paintResults();
-      else results.replaceChildren(emptyState({ title: t('offers.empty'), text: null }));
+      else results.replaceChildren(verifyNotice() ?? '', emptyState({ title: t(f.verify ? 'ui.verify.empty' : 'offers.empty'), text: null }));
     } catch (err) {
       if (mine !== seq || !ctx.isCurrent()) return;
       const info = describeError(err);

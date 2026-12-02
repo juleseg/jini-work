@@ -3,6 +3,7 @@
 import { getClient } from '../supabase.js';
 import { PAGE_SIZE, ZONE_GROUPS } from './filters.js';
 import { idsWithTag } from '../tags/api.js';
+import { idsInStates, MAX_IDS } from './verify-api.js';
 
 const LIST_COLS = 'id,company,title,city,location_zone,work_mode,contract_type,score,grade,lang_risk,salary_min,salary_max,salary_currency,salary_period,salary_note,deadline_at,triage,exclusion_reason,sector,role_family,open_state,last_verified_at,possible_duplicate_of,duplicate_of,reposted_from,first_seen_at,posted_at,fr_required,offer_lang';
 export const STATE_COLS = 'triage,exclusion_reason,exclusion_auto,exclusion_overridden,exclusion_note,skip_list_id,duplicate_of,possible_duplicate_of';
@@ -29,14 +30,33 @@ export async function listOffers(f) {
     ids = ids ? ids.filter((id) => tagged.has(id)) : [...tagged];
     if (!ids.length) return { rows: [], count: 0 };
   }
-  const useView = f.statuses.length > 0 && f.statuses.every((s) => s === 'new' || s === 'kept');
+  // étape 11c : vérification. « Peut être fermée » (cachée par défaut) et l'état choisi sont lus dans v_offer_verification,
+  // limités aux statuts choisis ; « fermée » = open_state posé par la base (même définition que la vue). Si la vue est
+  // illisible ou la liste d'exclusion trop longue, la liste s'affiche sans le filtre des 14 jours, avec un avis (verifyError).
+  const statuses = f.statuses; const all = !statuses.length;
+  const hideStale = f.hideStale && f.verify !== 'may_close';
+  let verifyError = null; let exclude = [];
+  if (hideStale || f.verify) {
+    let vr = null;
+    try { vr = await idsInStates([...(hideStale ? ['may_close'] : []), ...(f.verify ? [f.verify] : [])], statuses); }
+    catch (e) { if (f.verify) throw e; verifyError = 'unavailable'; }
+    if (vr && f.verify) { const only = vr.filter((r) => r.verify_state === f.verify).map((r) => r.offer_id); ids = ids ? ids.filter((id) => only.includes(id)) : only; if (!ids.length) return { rows: [], count: 0, verifyError }; }
+    if (vr && hideStale) { exclude = vr.filter((r) => r.verify_state === 'may_close').map((r) => r.offer_id); if (exclude.length > MAX_IDS) { exclude = []; verifyError = 'too_many'; } }
+  }
+  const addClosed = f.showClosed && !all; // clôturées AJOUTÉES aux statuts choisis (D95)
+  const useView = !all && !addClosed && statuses.every((s) => s === 'new' || s === 'kept');
   let q;
   if (useView) {
     q = c.from('v_offers_ranked').select(`${LIST_COLS},score_rank,source_count,primary_source_kind,primary_source_label`, { count: 'exact' });
   } else {
     q = c.from('offers').select(`${LIST_COLS},sources:offer_sources(source_kind,source_label,is_primary)${f.source ? ',src_filter:offer_sources!inner(source_kind,is_primary)' : ''}`, { count: 'exact' });
   }
-  if (f.statuses.length) q = q.in('triage', f.statuses);
+  const term = cleanTerm(f.q ?? '');
+  const termOr = term ? `title.ilike.*${term}*,company.ilike.*${term}*,city.ilike.*${term}*` : '';
+  if (addClosed) { const st = `triage.in.(${statuses.join(',')})`; q = q.or(termOr ? `and(${st},or(${termOr})),and(open_state.eq.closed,or(${termOr}))` : `${st},open_state.eq.closed`); }
+  else { if (!all) q = q.in('triage', statuses); if (termOr) q = q.or(termOr); }
+  if (!f.showClosed) q = q.neq('open_state', 'closed');
+  if (exclude.length) q = q.not('id', 'in', `(${exclude.join(',')})`);
   if (f.grades.length) q = q.in('grade', f.grades);
   if (f.risks.length) q = q.in('lang_risk', f.risks);
   if (f.contracts.length) q = q.in('contract_type', f.contracts);
@@ -44,8 +64,6 @@ export async function listOffers(f) {
   if (f.sector) q = q.eq('sector', f.sector);
   if (f.source) q = useView ? q.eq('primary_source_kind', f.source) : q.eq('src_filter.source_kind', f.source).eq('src_filter.is_primary', true);
   if (ids) q = q.in('id', ids);
-  const term = cleanTerm(f.q ?? '');
-  if (term) q = q.or(`title.ilike.*${term}*,company.ilike.*${term}*,city.ilike.*${term}*`);
   if (f.sort === 'deadline') q = q.order('deadline_at', { ascending: true, nullsFirst: false }).order('score', { ascending: false, nullsFirst: false });
   else if (f.sort === 'newest') q = q.order('first_seen_at', { ascending: false }).order('score', { ascending: false, nullsFirst: false });
   else if (useView) q = q.order('score_rank', { ascending: true }); // départage D20/D22 fait par la base
@@ -64,7 +82,7 @@ export async function listOffers(f) {
     }
     return r;
   });
-  return { rows, count: count ?? rows.length };
+  return { rows, count: count ?? rows.length, verifyError };
 }
 
 /** Alertes de date limite / revérification calculées par la base pour les lignes affichées. Échec toléré. */

@@ -25,6 +25,7 @@ export const DEFAULTS = Object.freeze({
   privacy: { blurOnLeave: false, lockMinutes: 0, signOutMinutes: 0 },
   drafts: true,                   // brouillons des formulaires (dans ce navigateur uniquement)
   offline: false,                 // mode hors ligne en lecture seule (copie locale des lectures)
+  verifyHideStale: true,          // étape 11c : liste des offres, « cacher les non vérifiées depuis plus de 14 jours » par défaut
 });
 export const APPEARANCE_KEYS = ['theme', 'accent', 'density', 'textScale', 'motion', 'sidebar'];
 
@@ -56,7 +57,7 @@ function sanitize(p) {
   s.privacy.blurOnLeave = !!s.privacy.blurOnLeave;
   if (!['kanban', 'list', 'calendar'].includes(s.pipelineMode)) s.pipelineMode = 'kanban';
   if (![4, 8, 12].includes(Number(s.dashboardWeeks))) s.dashboardWeeks = 12;
-  s.drafts = s.drafts !== false; s.offline = !!s.offline;
+  s.drafts = s.drafts !== false; s.offline = !!s.offline; s.verifyHideStale = s.verifyHideStale !== false;
   // formes imbriquées (préférences synchronisées ou restaurées : jamais de confiance dans ce qu'on relit)
   const str = (x, n) => typeof x === 'string' && x.trim() ? x.slice(0, n) : null;
   s.tags = Object.fromEntries(Object.entries(s.tags).filter(([k, v]) => /^(offer|app):[\w-]{1,64}$/.test(k) && Array.isArray(v))

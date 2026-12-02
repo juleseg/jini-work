@@ -24,6 +24,8 @@ import { openModal } from '../components/modal.js';
 import { icon } from '../components/icons.js';
 import { getClient } from '../supabase.js';
 import { formatNumber as fmtN } from '../i18n.js';
+import { verifyToday } from '../offers/verify-api.js';
+import { todayVerifyCard, loadVerifyWidget } from '../offers/verify.js';
 
 /** Relances de contacts : dues (avec « J'ai relancé ») et notées aujourd'hui (avec « Annuler cette relance »). */
 function contactCards(due, done, reload) { // → [carte des relances dues | null, carte des relances notées aujourd'hui | null]
@@ -98,10 +100,11 @@ export function renderToday(body, ctx) {
   async function loadList() {
     listBox.replaceChildren(loadingState());
     try {
-      const [items, contacts, deadlines] = await Promise.all([loadToday(), loadContactToday(), loadDeadlinesSoon()]);
+      // étape 11c : rappels de vérification (v_offer_verification_today) ; un échec de cette vue n'empêche pas la liste
+      const [items, contacts, deadlines, vtoday] = await Promise.all([loadToday(), loadContactToday(), loadDeadlinesSoon(), verifyToday().catch(() => [])]);
       if (!ctx.isCurrent()) return;
       const reload = () => { loadList(); loadWeek(); };
-      if (!items.length && !contacts.due.length && !contacts.done.length && !deadlines.length) { listBox.replaceChildren(emptyState({ title: t('today.nothing'), text: t('today.nothing_hint'), action: h('a', { class: 'btn btn--secondary', href: href('/applications') }, t('nav.applications')) })); return; }
+      if (!items.length && !contacts.due.length && !contacts.done.length && !deadlines.length && !vtoday.length) { listBox.replaceChildren(emptyState({ title: t('today.nothing'), text: t('today.nothing_hint'), action: h('a', { class: 'btn btn--secondary', href: href('/applications') }, t('nav.applications')) })); return; }
       const sections = SECTIONS.map(([kind, key]) => {
         const rows = items.filter((i) => i.kind === kind);
         if (!rows.length) return null;
@@ -121,6 +124,8 @@ export function renderToday(body, ctx) {
       });
       const dCard = deadlineCard(deadlines);
       if (dCard) ordered.splice(ordered.indexOf(cDue) >= 0 ? ordered.indexOf(cDue) + 1 : (sections[0] ? 1 : 0), 0, dCard);
+      const vCard = todayVerifyCard(vtoday); // avant de postuler : annonce peut-être fermée
+      if (vCard) ordered.unshift(vCard);
       if (cDone) ordered.push(cDone);
       listBox.replaceChildren(...ordered);
     } catch (err) {
@@ -133,8 +138,8 @@ export function renderToday(body, ctx) {
 
   // Étape 13 : accueil en widgets (ordre et visibilité réglables). Par défaut : jauge de la semaine puis liste du jour,
   // exactement comme avant ; les autres widgets sont proposés mais masqués.
-  const boxes = { week: weekBox, todo: listBox, stats: h('div', { 'data-widget-box': 'stats' }), offers: h('div', { 'data-widget-box': 'offers' }), links: h('div', { 'data-widget-box': 'links' }) };
-  const loaders = { week: loadWeek, todo: loadList, stats: () => loadStatsWidget(boxes.stats, ctx), offers: () => loadOffersWidget(boxes.offers, ctx), links: () => { boxes.links.replaceChildren(linksWidget()); } };
+  const boxes = { week: weekBox, todo: listBox, stats: h('div', { 'data-widget-box': 'stats' }), offers: h('div', { 'data-widget-box': 'offers' }), links: h('div', { 'data-widget-box': 'links' }), verify: h('div', { 'data-widget-box': 'verify' }) };
+  const loaders = { week: loadWeek, todo: loadList, stats: () => loadStatsWidget(boxes.stats, ctx), offers: () => loadOffersWidget(boxes.offers, ctx), links: () => { boxes.links.replaceChildren(linksWidget()); }, verify: () => loadVerifyWidget(boxes.verify, ctx.isCurrent) };
   const layout = homeLayout();
   const custom = h('button', { type: 'button', class: 'btn btn--ghost btn--sm', 'data-action': 'customise-home' }, icon('gear', 18), h('span', {}, t('ui.home.customise')));
   custom.addEventListener('click', () => openHomeEditor(() => { const l = homeLayout(); body.replaceChildren(tools, ...l.visible.map((id) => wrap(id))); l.visible.forEach((id) => loaders[id]()); }));
@@ -146,9 +151,9 @@ export function renderToday(body, ctx) {
 }
 
 // ---------- widgets ----------
-export const WIDGETS = ['week', 'todo', 'stats', 'offers', 'links'];
-const WIDGET_KEYS = { week: 'ui.home.w.week', todo: 'ui.home.w.todo', stats: 'ui.home.w.stats', offers: 'ui.home.w.offers', links: 'ui.home.w.links' };
-const DEFAULT_HIDDEN = ['stats', 'offers', 'links'];
+export const WIDGETS = ['week', 'todo', 'stats', 'offers', 'links', 'verify'];
+const WIDGET_KEYS = { week: 'ui.home.w.week', todo: 'ui.home.w.todo', stats: 'ui.home.w.stats', offers: 'ui.home.w.offers', links: 'ui.home.w.links', verify: 'ui.home.w.verify' };
+const DEFAULT_HIDDEN = ['stats', 'offers', 'links', 'verify']; // étape 11c : « Annonces à revérifier » proposé, masqué par défaut (D96)
 export function homeLayout() {
   const p = getPref('home');
   const order = Array.isArray(p?.order) ? [...p.order.filter((x) => WIDGETS.includes(x)), ...WIDGETS.filter((x) => !p.order.includes(x))] : [...WIDGETS];

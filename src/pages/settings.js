@@ -25,6 +25,7 @@ import { ingestOffer } from '../offers/api.js';
 import { deadlineTitle } from '../master/actions.js';
 import { APP_VERSION, BUILD_DATE } from '../version.js';
 import { listTags, renameTag, archiveTag, restoreTag } from '../tags/api.js';
+import { loadFilters, saveFilters } from '../offers/filters.js';
 
 const SECTIONS = [
   ['appearance', 'ui.settings.s.appearance'], ['navigation', 'ui.settings.s.navigation'], ['search', 'ui.settings.s.search'],
@@ -171,8 +172,17 @@ function search(ctx, loaders) {
     card({ title: t('settings.ui_language'), children: [lang.root] }),
     card({ title: t('settings.french_filter.label'), children: [filterBox] }),
     card({ title: t('settings.contact_delay.title'), children: [delayBox] }),
+    verifyPrefCard(),
     card({ title: t('settings.weekly_target'), children: [h('p', { class: 'muted' }, t('goals.settings_hint')), h('a', { class: 'btn btn--secondary', href: '#/goals' }, t('nav.goals'))] }),
   ];
+}
+
+// étape 11c : valeur par défaut du filtre « cacher les offres non vérifiées depuis plus de 14 jours » (ui_prefs.verifyHideStale)
+function verifyPrefCard() {
+  const cb = h('input', { type: 'checkbox', id: 'pref-verify-stale', 'data-pref': 'verify-hide-stale', checked: getPref('verifyHideStale') !== false, 'aria-describedby': 'pref-verify-stale-hint' });
+  cb.addEventListener('change', () => { setPref({ verifyHideStale: cb.checked }); saveFilters({ ...loadFilters(), hideStale: cb.checked }); showToast(t('settings.saved'), { kind: 'success' }); });
+  return card({ title: t('ui.verify.title'), children: [h('label', { class: 'choice', for: 'pref-verify-stale' }, cb, h('span', {}, t('ui.verify.hide_stale_default'))),
+    h('p', { class: 'field__hint', id: 'pref-verify-stale-hint' }, t('ui.verify.hide_stale_hint'))] });
 }
 
 // ---------- confidentialité et sécurité ----------

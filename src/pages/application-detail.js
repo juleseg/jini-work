@@ -12,6 +12,7 @@ import { showToast } from '../components/toast.js';
 import { loadingState, emptyState, errorState } from '../components/states.js';
 import { describeError, reportError } from '../supabase.js';
 import { getApplication, updateApplication } from '../applications/api.js';
+import { appVerifyNote } from '../offers/verify.js';
 import * as act from '../applications/actions.js';
 import { perform, showDbError } from '../offers/actions.js';
 import { revertStatus } from '../applications/api.js';
@@ -168,7 +169,8 @@ export async function renderApplicationDetail(body, ctx) {
       h('span', { class: 'timeline__date' }, fmtDateTime(e.occurred_at)), h('span', {}, eventText(e)), e.note ? h('span', { class: 'muted' }, e.note) : null)))
       : h('p', { class: 'muted' }, t('app.timeline_empty'))] });
 
-    return [head, h('div', { class: 'grid-2' }, followCard, ivCard), h('div', { class: 'grid-2' }, naCard, infoCard), letterCard, timeline];
+    // étape 11c : mention « clôturée depuis » (ou annonce à confirmer / peut être fermée) lue dans v_offer_verification
+    return [head, appVerifyNote(a.offer_id), h('div', { class: 'grid-2' }, followCard, ivCard), h('div', { class: 'grid-2' }, naCard, infoCard), letterCard, timeline];
   }
 
   return load();

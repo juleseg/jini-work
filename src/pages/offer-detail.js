@@ -2,6 +2,7 @@
 // Toutes les actions passent par les fonctions de la base (étape 05) ; « À postuler » crée la candidature (étape 06).
 import { h } from '../dom.js';
 import { tagEditor } from '../tags/editor.js';
+import { verifyCard } from '../offers/verify.js';
 import { t } from '../i18n.js';
 import { href, currentQuery } from '../router.js';
 import { card } from '../components/card.js';
@@ -156,7 +157,8 @@ export async function renderOfferDetail(body, ctx) {
       })) : h('p', { class: 'muted' }, t('offers.detail.no_sources')),
     ] });
 
-    return [head, excl, dupHint, scoreCard(o), languageCard(o), infos, desc, srcs].filter(Boolean);
+    // étape 11c : vérification de l'annonce (état, preuve, historique, « Revérifier maintenant », « Restaurer », lien manquant)
+    return [head, verifyCard(o.id, { onChanged: reload }), excl, dupHint, scoreCard(o), languageCard(o), infos, desc, srcs].filter(Boolean);
   }
 
   return load();

@@ -4,7 +4,7 @@
    - Données personnelles (lectures /rest/v1 de Supabase) : JAMAIS mises en cache par défaut. Seulement si la
      propriétaire active « Mode hors ligne (lecture seule) » ; la copie est effacée dès qu'elle le désactive ou se déconnecte.
    - Les écritures (POST, PATCH, fonctions) ne passent jamais par le cache. */
-const CACHE_VERSION = '0.13.2';
+const CACHE_VERSION = '0.13.3';
 const SHELL = `jw-shell-${CACHE_VERSION}`;
 const DATA = 'jw-data';
 let offlineData = null; // null = à relire dans le cache « jw-config » (le service worker peut être arrêté et relancé)

@@ -34,6 +34,9 @@ export const COMMANDS = [
   { id: 'go.settings', group: 'nav', labelKey: 'nav.settings', keys: 'g s', run: go('/settings') },
   { id: 'go.activity', group: 'nav', labelKey: 'ui.activity.title', keys: 'g h', run: go('/activity') },
   { id: 'go.duplicates', group: 'nav', labelKey: 'offers.dup.title', keys: '', run: go('/offers/duplicates') },
+  // étape 11c : listes filtrées sur l'état de vérification (raccourci réglable, aucun par défaut)
+  { id: 'go.verify_reverify', group: 'nav', labelKey: 'ui.verify.cmd_reverify', keys: '', run: go('/offers?verify=reverify') },
+  { id: 'go.verify_missing', group: 'nav', labelKey: 'ui.verify.cmd_missing', keys: '', run: go('/offers?verify=missing_link') },
   // création
   ...QUICK_ADD.map((q) => ({ id: `add.${q.id}`, group: 'add', labelKey: q.labelKey, keys: q.id === 'offer' ? 'n o' : q.id === 'contact' ? 'n c' : q.id === 'program' ? 'n p' : '', run: go(q.path) })),
   { id: 'quick_add', group: 'add', labelKey: 'ui.quick_add.open', keys: 'n n', run: () => hooks.quickAdd?.() },
